@@ -68,17 +68,17 @@ def dm_test(actual_lst, pred1_lst, pred2_lst, h = 1, crit="MSE", power = 2):
             msg = "The criterion is not supported."
             return (rt,msg)  
         # Check if every value of the input lists are numerical values
-        from re import compile as re_compile
-        comp = re_compile("^\d+?\.\d+?$")  
-        def compiled_regex(s):
-            """ Returns True is string is a number. """
-            if comp.match(s) is None:
-                return s.isdigit()
-            return True
+        from math import isfinite
+        from numbers import Real
+        def is_numeric(x):
+            """ Returns True if x is a finite real number. """
+            # Real excludes complex; isfinite excludes NaN and infinity,
+            # which stand in for missing values here.
+            return isinstance(x, Real) and isfinite(x)
         for actual, pred1, pred2 in zip(actual_lst, pred1_lst, pred2_lst):
-            is_actual_ok = compiled_regex(str(abs(actual)))
-            is_pred1_ok = compiled_regex(str(abs(pred1)))
-            is_pred2_ok = compiled_regex(str(abs(pred2)))
+            is_actual_ok = is_numeric(actual)
+            is_pred1_ok = is_numeric(pred1)
+            is_pred2_ok = is_numeric(pred2)
             if (not (is_actual_ok and is_pred1_ok and is_pred2_ok)):  
                 msg = "An element in the actual_lst, pred1_lst or pred2_lst is not numeric."
                 rt = -1
